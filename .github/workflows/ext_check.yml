@@ -40,6 +40,10 @@ jobs:
         run: |
           sphinx-build -W --keep-going -b html extensions/tests/smoke "${RUNNER_TEMP}/smoke"
 
+      - name: Check substitutions
+        run: |
+          python extensions/tests/smoke/check_output.py "${RUNNER_TEMP}/smoke"
+
       - name: Check packaged static files
         run: |
           for f in page_filter.css page_filter.mjs memory_table.css memory_viz.css memory_layout.css stack_viz.css; do

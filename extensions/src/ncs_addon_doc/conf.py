@@ -32,6 +32,8 @@ COMMON_EXTENSIONS = (
     "sphinx_tabs.tabs",
     "sphinx_togglebutton",
     "sphinx_copybutton",
+    # The :substitutions: option of code-block and the :substitution-code: role.
+    "sphinx_substitution_extensions",
 )
 
 #: Extensions of an add-on that documents its C API with Doxygen.
@@ -73,16 +75,24 @@ def apply_substitutions(text: str, substitutions: Mapping[str, str]) -> str:
     return text
 
 
+def rst_prolog(doc_dir: Path) -> str:
+    """Return the reStructuredText that is added at the start of each document.
+
+    :file:`shortcuts.txt` goes here and not to the epilog, so that its
+    substitutions are already defined when directives such as ``code-block``
+    with the ``:substitutions:`` option are processed.
+    """
+    if (Path(doc_dir) / "shortcuts.txt").is_file():
+        return ".. include:: /shortcuts.txt\n"
+    return ""
+
+
 def rst_epilog(doc_dir: Path, substitutions: Mapping[str, str]) -> str:
     """Return the reStructuredText that is added at the end of each document."""
-    doc_dir = Path(doc_dir)
-    parts = []
-    links = doc_dir / "links.txt"
+    links = Path(doc_dir) / "links.txt"
     if links.is_file():
-        parts.append(apply_substitutions(links.read_text(encoding="utf-8"), substitutions))
-    if (doc_dir / "shortcuts.txt").is_file():
-        parts.append(".. include:: /shortcuts.txt\n")
-    return "\n".join(parts)
+        return apply_substitutions(links.read_text(encoding="utf-8"), substitutions)
+    return ""
 
 
 def addon_conf(
@@ -149,6 +159,7 @@ def addon_conf(
         "html_show_sphinx": False,
         # Copied into the HTML output for the hosted documentation version switcher.
         "html_extra_path": ["versions.json"],
+        "rst_prolog": rst_prolog(doc_dir),
         "rst_epilog": rst_epilog(doc_dir, substitutions),
     }
 

@@ -59,8 +59,17 @@ globals().update(addon_conf(
 It provides:
 
 * the copyright and author, the NCS theme with its header links (the add-on index is the **nRF Connect SDK Add-ons** button), `versions.json` for the version switcher, and the exclude patterns,
-* the extensions `sphinx_tabs.tabs`, `sphinx_togglebutton`, and `sphinx_copybutton`, and with `breathe=True` also `breathe` and `sphinxcontrib.mscgen` with the Breathe project of the add-on,
-* `rst_epilog` with the content of `links.txt`, in which the `|substitutions|` of `shortcuts.txt` are expanded, followed by an include of `shortcuts.txt`.
+* the extensions `sphinx_tabs.tabs`, `sphinx_togglebutton`, `sphinx_copybutton`, and `sphinx_substitution_extensions`, and with `breathe=True` also `breathe` and `sphinxcontrib.mscgen` with the Breathe project of the add-on,
+* `rst_prolog` with an include of `shortcuts.txt`, so that its substitutions are defined before the document content and also work in code blocks with the `:substitutions:` option:
+
+  ```rst
+  .. code-block:: console
+     :substitutions:
+
+     nrfutil sdk-manager toolchain launch --ncs-version v|ncs_version| --shell
+  ```
+
+* `rst_epilog` with the content of `links.txt`, in which the `|substitutions|` of `shortcuts.txt` are expanded, because Sphinx does not expand them in external link URIs.
 
 Other arguments:
 
